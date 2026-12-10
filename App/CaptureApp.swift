@@ -8,7 +8,10 @@ import ReplayKit
 struct BroadcastPicker: UIViewRepresentable {
     func makeUIView(context: Context) -> RPSystemBroadcastPickerView {
         let picker = RPSystemBroadcastPickerView(frame: CGRect(x: 0, y: 0, width: 60, height: 60))
-        picker.preferredExtension = Bundle.main.bundleIdentifier! + ".CapturaExtension"
+        let plugins = Bundle.main.builtInPlugInsURL
+        let urls = plugins.flatMap { try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil) } ?? []
+        picker.preferredExtension = urls.filter { $0.pathExtension == "appex" }
+            .compactMap { Bundle(url: $0)?.bundleIdentifier }.first
         picker.showsMicrophoneButton = false
         return picker
     }
@@ -31,7 +34,7 @@ struct CaptureView: View {
                         Text("Estado: \(r.status)")
                         Text("Última muestra: \(r.updated.formatted())")
                         Text("Resolución: \(r.width) × \(r.height), orientación EXIF \(r.rotation)")
-                        Text("Muestras procesadas: \(r.frames). OCR correcto: \(r.analyzed)")
+                        Text("Muestras procesadas: \(r.frames). OCR ejecutado sin error: \(r.analyzed)")
                         if let e = r.error { Text(e).foregroundStyle(.red) }
                         Text(r.text.isEmpty ? "Sin texto reconocido" : r.text).textSelection(.enabled)
                         Button("Preparar informe para compartir") { export() }
