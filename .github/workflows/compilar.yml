@@ -1,0 +1,33 @@
+# Copiar a .github/workflows/compilar.yml en un repositorio SEPARADO
+# que contenga esta carpeta como raíz. No ejecutar en el repo de producción.
+name: Compilar laboratorio iPhone sin firma
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar generador
+        run: brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Generar proyecto
+        run: xcodegen generate
+      - name: Compilar para dispositivo sin firma
+        run: |
+          xcodebuild -project CapturaPER.xcodeproj -scheme CapturaPER \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Empaquetar IPA sin firma
+        run: |
+          mkdir -p package/Payload
+          cp -R build/Build/Products/Release-iphoneos/CapturaPER.app package/Payload/
+          cd package
+          zip -qr ../CapturaPER-sin-firma.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CapturaPER-sin-firma
+          path: CapturaPER-sin-firma.ipa
+          retention-days: 1

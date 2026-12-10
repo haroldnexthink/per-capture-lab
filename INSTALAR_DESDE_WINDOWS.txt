@@ -1,0 +1,49 @@
+Ruta de menor coste investigada el 10/12/2026
+
+ESTADO: propuesta gratuita para intentar, no instalación validada. No hay IPA
+compilado todavía. No se ha creado un repositorio ni activado Actions/AltStore.
+
+1. Compilación
+Crear un repositorio SEPARADO con solo el contenido de esta carpeta en su raíz.
+Copiar compilar-gratis.yml a .github/workflows/compilar.yml en ese repositorio.
+No copiar archivos, secretos ni configuraciones de per-vision.
+Los runners estándar macOS son gratuitos en repositorios públicos; hacerlo
+público supone publicar estos fuentes. Un repo privado puede consumir la cuota
+incluida: revisar saldo y fijar presupuesto sin sobrecostes antes de ejecutar.
+La tarea es manual y no publica releases ni despliega aplicaciones.
+Ejecutar el workflow, revisar compilación y descargar el artefacto con el IPA.
+No confundir un IPA sin firma con una aplicación ya instalable.
+
+2. Firma e instalación desde Windows
+Usar AltStore CLASSIC (no AltStore PAL). Seguir su guía oficial actual:
+https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows
+Instalar iTunes/AltServer según esa guía, conectar el iPhone y habilitar
+Developer Mode. Introducir las credenciales de Apple solo personalmente en
+el flujo oficial; no pegarlas en el chat ni subirlas a GitHub.
+Importar el IPA en AltStore y CONSERVAR la extensión CapturaExtension.
+No aceptar eliminar todas las extensiones: invalidaría la prueba.
+Las apps con cuenta gratuita requieren renovación de firma cada 7 días y
+están sujetas a límites de apps/App IDs. La app y extensión necesitan IDs.
+
+3. Punto crítico antes de darlo por bueno
+AltStore puede volver a registrar o cambiar los identificadores de App Groups.
+Storage.swift usa un identificador fijo: si el firmante lo cambia, la aplicación
+puede mostrar App Group no disponible aunque la instalación termine bien.
+No se garantiza que esta versión funcione sin adaptar ese identificador.
+Si ocurre, detener la prueba y conservar mensaje de error y los nombres de
+entitlements generados (sin certificados ni credenciales) para ajustar la app.
+No comprar Apple Developer para saltarse un error sin analizarlo primero.
+
+4. Prueba
+Seguir README.md con Notas, sin abrir PER producción y sin cámara externa.
+Comprobar orientación, fecha reciente, texto exacto y continuidad 5 minutos.
+Reconocimiento Apple Vision local; no API ni respuestas de examen.
+
+Coste objetivo: 0 euros si se usa cuota gratuita de compilación y firma gratuita.
+No se promete el resultado hasta compilar y validar firma/extensión/App Group
+en el iPhone real. La compatibilidad con LookCamPro sigue pendiente de cámara.
+
+Fuentes:
+https://docs.github.com/en/actions/concepts/billing-and-usage
+https://faq.altstore.io/release-notes/altserver
+https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows
