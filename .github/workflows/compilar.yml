@@ -3,6 +3,8 @@
 name: Compilar laboratorio iPhone sin firma
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -20,7 +22,19 @@ jobs:
           xcodebuild -project CapturaPER.xcodeproj -scheme CapturaPER \
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-      - name: Empaquetar IPA sin firma
+      - name: Conservar permisos para la firma posterior de AltStore
+        run: |
+          APP=build/Build/Products/Release-iphoneos/CapturaPER.app
+          EXT="$APP/PlugIns/CapturaExtension.appex"
+          test -d "$EXT"
+          codesign --force --sign - --entitlements Generated/Extension.entitlements "$EXT"
+          codesign --force --sign - --entitlements Generated/App.entitlements "$APP"
+          codesign --verify --deep --strict "$APP"
+          codesign -d --entitlements :- "$APP" > app-permissions.plist
+          codesign -d --entitlements :- "$EXT" > extension-permissions.plist
+          /usr/libexec/PlistBuddy -c 'Print :com.apple.security.application-groups:0' app-permissions.plist
+          /usr/libexec/PlistBuddy -c 'Print :com.apple.security.application-groups:0' extension-permissions.plist
+      - name: Empaquetar IPA para AltStore
         run: |
           mkdir -p package/Payload
           cp -R build/Build/Products/Release-iphoneos/CapturaPER.app package/Payload/
@@ -30,4 +44,6 @@ jobs:
         with:
           name: CapturaPER-sin-firma
           path: CapturaPER-sin-firma.ipa
-          retention-days: 1
+          retention-days: 7
+
+
