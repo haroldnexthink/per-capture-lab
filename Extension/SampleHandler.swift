@@ -17,7 +17,12 @@ final class SampleHandler: RPBroadcastSampleHandler {
                 userInfo: [NSLocalizedDescriptionKey: "Falta configurar el App Group en ambos targets."]))
             return
         }
-        report.started = Date()
+        if let url = Storage.report, let data = try? Data(contentsOf: url),
+           let previous = try? JSONDecoder().decode(CaptureReport.self, from: data) {
+            report = previous
+        }
+        report.schemaVersion = 2
+        if report.exam == nil { report.exam = ExamCapture() }
         report.status = "Capturando"
         save()
     }
@@ -48,7 +53,10 @@ final class SampleHandler: RPBroadcastSampleHandler {
             do {
                 try VNImageRequestHandler(cvPixelBuffer: buffer,
                     orientation: CGImagePropertyOrientation(rawValue: raw) ?? .up).perform([request])
-                self.report.text = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
+                let results = request.results ?? []
+                self.report.text = results.compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
+                let bottomClipped = results.last.map { $0.boundingBox.minY < 0.04 } ?? false
+                self.report.exam?.ingest(self.report.text, bottomClipped: bottomClipped)
                 self.report.analyzed += 1
                 self.report.error = nil
             } catch { self.report.error = error.localizedDescription }

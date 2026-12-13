@@ -17,6 +17,10 @@ jobs:
         run: brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
       - name: Generar proyecto
         run: xcodegen generate
+      - name: Verificar acumulación y recortes sin API
+        run: |
+          swiftc Shared/ExamCapture.swift Tests/AccumulatorChecks.swift -o /tmp/capture-checks
+          /tmp/capture-checks
       - name: Compilar para dispositivo sin firma
         run: |
           xcodebuild -project CapturaPER.xcodeproj -scheme CapturaPER \
@@ -45,5 +49,4 @@ jobs:
           name: CapturaPER-sin-firma
           path: CapturaPER-sin-firma.ipa
           retention-days: 7
-
 

@@ -1,5 +1,33 @@
 # Captura PER: laboratorio aislado para iPhone
 
+## Revisión v2: examen completo (13/12/2026)
+
+Esta sección sustituye las instrucciones de muestra única que siguen como historia.
+Ahora se conservan hasta 45 preguntas numeradas, sus opciones, conflictos y las
+120 últimas pantallas distintas (texto, no imágenes). El informe se guarda
+atómicamente tras cada muestra y se recupera al reanudar la transmisión.
+
+Iniciar Captura PER Local desde el Centro de control, abrir un único modelo PDF,
+recorrerlo de la 1 a la 45 y dejar cada zona quieta al menos 6 segundos. Al cambiar
+de zona solapar el número/enunciado de la pregunta; no basta con mostrar únicamente
+las opciones restantes. Detener desde iOS, abrir la app y revisar completas por
+estructura, incompletas/en revisión y números ausentes. Repetir las zonas pendientes
+sin borrar la sesión y exportar el JSON acumulado. Para otro modelo detener primero
+y usar Nuevo examen. No mezclar modelos que reinicien la numeración en el mismo PDF.
+
+Completitud estructural: enunciado con al menos 12 caracteres, a/b/c/d no vacías,
+final d observado antes de otro número o con puntuación terminal fuera del borde
+inferior, y sin lecturas incompatibles detectadas. Esto NO mide exactitud OCR ni
+garantiza enunciado semánticamente completo, figuras capturadas o resolución.
+Los fragmentos recortados sin número no se asignan por suposición. Las discrepancias
+pueden requerir borrar sesión y repetir: no hay corrección manual en esta versión.
+
+OCR Apple Vision local. Ninguna llamada a API, banco de respuestas o producción.
+Las pruebas sintéticas en Tests/AccumulatorChecks.swift se ejecutan en el Mac de
+GitHub antes de compilar el IPA; falta probar el examen entero en el iPhone real.
+El empaquetado incluye una firma ad hoc con los permisos de App Groups para que
+AltStore los reconozca al volver a firmar. Conservar la extensión al instalar.
+
 Estado: fuentes preparadas el 10/12/2026. NO compilado, firmado, instalado ni probado en iPhone. No es una aplicación instalable todavía. Entorno actual Windows, sin Xcode ni SDK iOS. Ningún archivo de per-vision se modifica.
 
 ## Qué hace

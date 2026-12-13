@@ -28,6 +28,8 @@ enum Storage {
 }
 
 struct CaptureReport: Codable {
+    var schemaVersion: Int? = 2
+    var exam: ExamCapture? = ExamCapture()
     var started: Date
     var updated: Date
     var frames: Int
